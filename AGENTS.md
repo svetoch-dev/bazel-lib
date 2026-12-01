@@ -2,7 +2,7 @@
 
 ## Shared Rod context
 
-Before work, read the shared [AGENTS.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/AGENTS.md), [map.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/map.md), and [repositories.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/repositories.md) on the temporary `rod-docs` branch `docs/rep-7-context-map`. Verify that ref before using a local copy. Pause dependent work if required instructions are unavailable.
+Before work, read the [shared rules](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/shared-rules.md), [map.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/map.md), and [repositories.md](https://github.com/svetoch-dev/rod-docs/blob/docs/rep-7-context-map/docs/ai/repositories.md) on the temporary `rod-docs` branch `docs/rep-7-context-map`. Verify that ref before using a local copy. Pause dependent work if required instructions are unavailable.
 
 ## Purpose
 
@@ -11,7 +11,7 @@ This repository is the `svetoch_bazel_lib` Bazel module. It provides reusable bu
 ## Repository map
 
 ```text
-rod / consuming repository
+consuming repository
 └─ bazel-lib [you are here]
    ├─ tools/          Starlark macros, rules, repository extensions, lint
    ├─ rod/libs/py/    reusable Python libraries and package tests
