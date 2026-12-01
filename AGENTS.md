@@ -10,27 +10,16 @@ This repository is the `svetoch_bazel_lib` Bazel module. It provides reusable bu
 
 ## Repository map
 
-```text
-consuming repository
-└─ bazel-lib [you are here]
-   ├─ tools/          Starlark macros, rules, repository extensions, lint
-   ├─ rod/libs/py/    reusable Python libraries and package tests
-   ├─ rod/scripts/    bootstrap, deployment, Helm, and restore entrypoints
-   ├─ deps/           Python dependencies, Debian keys, and image definitions
-   ├─ terraform/     Terraform input schema template
-   └─ upgrade/       consumer migration guides
-```
+Start here, then open the affected block and its callers. Resolve the Bazel library ref and wiring from the consumer's `MODULE.bazel` and `BUILD.bazel`.
 
-Start here even from a nested directory. Resolve the consumer's selected library source and its `MODULE.bazel`/`BUILD.bazel` wiring, then load only the affected context below and its relevant files. Include callers when changing an interface.
-
-| Task | Context to load |
-|---|---|
-| Macros, custom rules, repository extension, or lint | [Tools](tools/AGENTS.md) |
-| Terraform input schema, rendering, or generated targets | [Tools](tools/AGENTS.md), [Python](rod/libs/py/AGENTS.md), and [schema template](terraform/tf_variables.tf.tpl) |
-| Python helpers, provider clients, or package tests | [Python](rod/libs/py/AGENTS.md) |
-| Bootstrap, deploy, Helm application setup, or restore | [Operational scripts](rod/scripts/AGENTS.md); include the affected library or macro |
-| Dependencies, image layers, or bundled runtime scripts | [Dependencies and images](deps/AGENTS.md) |
-| Consumer migration | Relevant context above and [upgrade guides](upgrade/) |
+| Path | Inputs | Outputs and consumers | Where to read next |
+|---|---|---|---|
+| `tools/` | Bazel declarations, source files, and product configuration | Macros, generated files, build targets, and lint rules for Bazel packages | [Starlark context](tools/AGENTS.md) |
+| `terraform/` | Terraform input schema and environment substitution from `tf()` | HCL variable template for `tools/macros/tf.bzl`. Schema changes also affect the Python runtime model. | [Schema template](terraform/tf_variables.tf.tpl), [Starlark context](tools/AGENTS.md), [Python context](rod/libs/py/AGENTS.md) |
+| `rod/libs/py/` | Workspace settings, runtime tfvars, and caller arguments | Python libraries for operational scripts and other Bazel packages | [Python context](rod/libs/py/AGENTS.md) |
+| `rod/scripts/` | Caller targets, workspace settings, and Python libraries | Bootstrap, deployment, Helm app setup, and backup restore entry points for consuming workspaces | [Script context and effects](rod/scripts/AGENTS.md) |
+| `deps/` | Python requirements, Debian inputs, and image BUILD declarations | Dependency locks, keyrings, and image layers for Bazel packages and CI | [Dependencies and images](deps/AGENTS.md) |
+| `upgrade/` | Changes to released interfaces and dependencies | Migration steps for consumers updating the library | [Upgrade guides](upgrade/) |
 
 ## Local rules
 
