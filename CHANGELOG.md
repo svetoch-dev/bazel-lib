@@ -1,3 +1,16 @@
+# v0.34.0
+
+Features:
+* `spilo`: add a Spilo 18 image based on `4.1-p2` with the WAL-G credentials fix from [Spilo #1213](https://github.com/zalando/spilo/pull/1213).
+
+Enhancements:
+* `argocd` update image v3.6.3 -> v3.6.4
+* `postgres-exporter`: update the base image v0.18.1 -> v0.21.1
+* `spilo`: delete Spilo 17 image
+
+Fixes:
+* `postgres-exporter`: use the renamed `--collector.replication_slots` flag.
+
 # v0.33.0
 
 BrakingChanges:

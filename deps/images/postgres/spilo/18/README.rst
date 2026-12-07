@@ -10,4 +10,7 @@ of the WAL-G credentials fix.
 - `Upstream fix in Spilo PR #1213 <https://github.com/zalando/spilo/pull/1213>`_
   removes the obsolete prefix copy. See the
   `upstream commit <https://github.com/zalando/spilo/commit/e46761eb51e6a8807c6e1ff17dd1a53521e7a78e>`_
-  and the local `configure_spilo.patch <configure_spilo.patch>`_.
+  and the
+  `4.1-p2 source script <https://github.com/zalando/spilo/blob/4.1-p2/postgres-appliance/scripts/configure_spilo.py>`_.
+  The build packages the patched `scripts/configure_spilo.py <scripts/configure_spilo.py>`_
+  directly into the image.

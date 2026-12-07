@@ -1,24 +1,9 @@
 load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
 load("@tar.bzl", "mtree_mutate", "mtree_spec", "tar")
 
-genrule(
-    name = "configure_spilo",
-    srcs = [
-        "configure_spilo.patch",
-        "@spilo_4_1_p2_configure//file",
-    ],
-    outs = ["scripts/configure_spilo.py"],
-    # Backport the WAL-G credentials fix from zalando/spilo#1213.
-    cmd = """
-        cp "$(location @spilo_4_1_p2_configure//file)" "$@"
-        patch --fuzz=0 "$@" < "$(location configure_spilo.patch)"
-        chmod +x "$@"
-    """,
-)
-
 mtree_spec(
     name = "mtree",
-    srcs = [":configure_spilo"],
+    srcs = ["scripts/configure_spilo.py"],
 )
 
 mtree_mutate(
@@ -29,7 +14,7 @@ mtree_mutate(
 
 tar(
     name = "configure_spilo_layer",
-    srcs = [":configure_spilo"],
+    srcs = ["scripts/configure_spilo.py"],
     mtree = ":strip_package",
 )
 
