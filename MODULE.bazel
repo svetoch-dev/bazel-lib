@@ -104,6 +104,19 @@ oci.pull(
         "linux/amd64",
     ],
 )
+oci.pull(
+    name = "svetoch_bazel_lib_spilo18",
+    # spilo-18:4.1-p2, linux/amd64
+    digest = "sha256:cfd11c4e237777b03d9867bf53ae33a77980e1826c07d7c053de034dce695392",
+    image = "ghcr.io/zalando/spilo-18",
+    platforms = ["linux/amd64"],
+)
+http_file(
+    name = "spilo_4_1_p2_configure",
+    downloaded_file_path = "configure_spilo.py",
+    sha256 = "e66ef8394e304671d467152dc227f2582a028c7e4d520619025ca8a19aeab40c",
+    urls = ["https://raw.githubusercontent.com/zalando/spilo/4.1-p2/postgres-appliance/scripts/configure_spilo.py"],
+)
 use_repo(
     oci,
     "svetoch_bazel_lib_argocd",
@@ -113,6 +126,8 @@ use_repo(
     "svetoch_bazel_lib_postgres-exporter_linux_arm64",
     "svetoch_bazel_lib_spilo17",
     "svetoch_bazel_lib_spilo17_linux_amd64",
+    "svetoch_bazel_lib_spilo18",
+    "svetoch_bazel_lib_spilo18_linux_amd64",
 )
 
 apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")

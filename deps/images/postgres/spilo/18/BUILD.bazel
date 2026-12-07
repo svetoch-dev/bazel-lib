@@ -1,0 +1,47 @@
+load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
+load("@tar.bzl", "mtree_mutate", "mtree_spec", "tar")
+
+genrule(
+    name = "configure_spilo",
+    srcs = [
+        "configure_spilo.patch",
+        "@spilo_4_1_p2_configure//file",
+    ],
+    outs = ["scripts/configure_spilo.py"],
+    # Backport the WAL-G credentials fix from zalando/spilo#1213.
+    cmd = """
+        cp "$(location @spilo_4_1_p2_configure//file)" "$@"
+        patch --fuzz=0 "$@" < "$(location configure_spilo.patch)"
+        chmod +x "$@"
+    """,
+)
+
+mtree_spec(
+    name = "mtree",
+    srcs = [":configure_spilo"],
+)
+
+mtree_mutate(
+    name = "strip_package",
+    mtree = ":mtree",
+    strip_prefix = package_name(),
+)
+
+tar(
+    name = "configure_spilo_layer",
+    srcs = [":configure_spilo"],
+    mtree = ":strip_package",
+)
+
+oci_image(
+    name = "spilo_img",
+    base = "@svetoch_bazel_lib_spilo18",
+    tars = [":configure_spilo_layer"],
+    visibility = ["//visibility:public"],
+)
+
+oci_load(
+    name = "spilo_docker",
+    image = ":spilo_img",
+    repo_tags = ["spilo:v18.4.1-p2-1"],
+)
