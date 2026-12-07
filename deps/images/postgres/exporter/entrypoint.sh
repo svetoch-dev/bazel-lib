@@ -34,7 +34,7 @@ PG_EXPORTER_ARGS="--web.listen-address=:${PG_EXPORTER_WEB_LISTEN_ADDRESS} --log.
 [[ $PG_EXPORTER_COLLECTOR_POSTMASTER == true ]] && PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --collector.postmaster" || PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --no-collector.postmaster"
 [[ $PG_EXPORTER_COLLECTOR_PROCESS_IDLE == true ]] && PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --collector.process_idle" || PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --no-collector.process_idle"
 [[ $PG_EXPORTER_COLLECTOR_REPLICATION == true ]] && PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --collector.replication" || PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --no-collector.replication"
-[[ $PG_EXPORTER_COLLECTOR_REPLICATION_SLOT == true ]] && PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --collector.replication_slot" || PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --no-collector.replication_slot"
+[[ $PG_EXPORTER_COLLECTOR_REPLICATION_SLOT == true ]] && PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --collector.replication_slots" || PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --no-collector.replication_slots"
 [[ $PG_EXPORTER_COLLECTOR_STAT_ACTIVITY_AUTOVACUUM == true ]] && PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --collector.stat_activity_autovacuum" || PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --no-collector.stat_activity_autovacuum"
 [[ $PG_EXPORTER_COLLECTOR_STAT_BGWRITER == true ]] && PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --collector.stat_bgwriter" || PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --no-collector.stat_bgwriter"
 [[ $PG_EXPORTER_COLLECTOR_STAT_DATABASE == true ]] && PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --collector.stat_database" || PG_EXPORTER_ARGS="$PG_EXPORTER_ARGS --no-collector.stat_database"
