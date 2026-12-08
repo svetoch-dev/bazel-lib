@@ -1,4 +1,4 @@
-load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
+load("@rules_oci//oci:defs.bzl", "oci_image")
 load("@tar.bzl", "mtree_mutate", "mtree_spec", "tar")
 
 mtree_spec(
@@ -23,10 +23,4 @@ oci_image(
     base = "@svetoch_bazel_lib_spilo18",
     tars = [":configure_spilo_layer"],
     visibility = ["//visibility:public"],
-)
-
-oci_load(
-    name = "spilo_docker",
-    image = ":spilo_img",
-    repo_tags = ["spilo:v18.4.1-p2-1"],
 )
