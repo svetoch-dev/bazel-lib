@@ -7,6 +7,7 @@ import time
 import uuid
 from datetime import datetime
 
+from kubernetes import client
 from kubernetes.client.exceptions import ApiException
 
 from rod.libs.py.k8s.api import KubernetesApi, get_error_details
@@ -303,11 +304,11 @@ def build_clone(source_cluster: dict, name: str, timestamp: str, run_id: str) ->
                 "WALG_S3_SSE",
                 "WALG_S3_SSE_KMS_ID",
             )
-            spec["env"].extend(
-                {**source_env[key], "name": f"CLONE_{key}"}
-                for key in s3_settings
-                if key in source_env
-            )
+            for key in s3_settings:
+                if key in source_env:
+                    entry = source_env[key].copy()
+                    entry["name"] = f"CLONE_{key}"
+                    spec["env"].append(entry)
         if image := source_spec.get("dockerImage"):
             spec["dockerImage"] = image
         break
@@ -556,11 +557,14 @@ def wait_for_clone_cleanup(
                     and not metadata.get("owner_references")
                     and not metadata.get("deletion_timestamp")
                 ):
+                    preconditions = client.V1Preconditions(
+                        uid=metadata["uid"],
+                        resource_version=metadata["resource_version"],
+                    )
                     k8s.delete_configmap(
                         namespace,
                         metadata["name"],
-                        metadata["uid"],
-                        metadata["resource_version"],
+                        options=client.V1DeleteOptions(preconditions=preconditions),
                     )
         if not resources:
             logger.info("Temporary cluster cleanup completed.")

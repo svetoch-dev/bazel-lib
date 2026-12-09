@@ -124,18 +124,14 @@ class KubernetesApi:
         return resources
 
     def delete_configmap(
-        self, namespace: str, name: str, uid: str, resource_version: str
+        self, namespace: str, name: str, options: client.V1DeleteOptions | None = None
     ) -> None:
-        """Delete a ConfigMap only if it still matches the listed object."""
+        """Request ConfigMap deletion, ignoring missing objects and conflicts."""
         try:
             self.api.delete_namespaced_config_map(
                 name,
                 namespace,
-                body=client.V1DeleteOptions(
-                    preconditions=client.V1Preconditions(
-                        uid=uid, resource_version=resource_version
-                    )
-                ),
+                body=options,
             )
         except ApiException as error:
             if error.status not in (404, 409):
