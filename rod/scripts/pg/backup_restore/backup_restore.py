@@ -544,7 +544,9 @@ def wait_for_clone_cleanup(
             resources.extend(
                 k8s.list_resources(kind, namespace, f"cluster-name={cluster}")
             )
-        if not any(resource["kind"] in ("pods", "statefulsets") for resource in resources):
+        if not any(
+            resource["kind"] in ("pods", "statefulsets") for resource in resources
+        ):
             for resource in resources:
                 metadata = resource["metadata"]
                 if (
