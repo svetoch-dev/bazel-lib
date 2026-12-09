@@ -123,6 +123,24 @@ class KubernetesApi:
             resource["kind"] = kind
         return resources
 
+    def delete_configmap(
+        self, namespace: str, name: str, uid: str, resource_version: str
+    ) -> None:
+        """Delete a ConfigMap only if it still matches the listed object."""
+        try:
+            self.api.delete_namespaced_config_map(
+                name,
+                namespace,
+                body=client.V1DeleteOptions(
+                    preconditions=client.V1Preconditions(
+                        uid=uid, resource_version=resource_version
+                    )
+                ),
+            )
+        except ApiException as error:
+            if error.status not in (404, 409):
+                raise
+
     def delete_persistentvolumeclaims(self, namespace: str, selector: str) -> None:
         """Request deletion of PVCs matching a label selector.
 

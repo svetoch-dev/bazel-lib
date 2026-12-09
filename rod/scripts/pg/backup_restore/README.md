@@ -32,7 +32,7 @@ select the tool. Logical backups produced by `pg_dump` are not checked.
   `deletecollection` on `postgresql` resources; `list` on Pods, StatefulSets,
   PVCs, Services, Endpoints, EndpointSlices, ConfigMaps, Secrets, Jobs,
   Deployments, and ReplicaSets; `get` and `create` on `pods/exec`; and `delete` plus
-  `deletecollection` on PVCs in the selected namespace.
+  `deletecollection` on PVCs and `delete` on ConfigMaps in the selected namespace.
 - The operator and Spilo must already support restoration from the source
   cluster's physical backup storage. The temporary Pod needs storage access and
   credentials. Local cloud credentials alone do not grant access to the Pod.
@@ -109,6 +109,13 @@ source cluster's PostgreSQL version and volume settings, with one instance.
 The volume `selector` is omitted so Kubernetes can provision a new PVC for the
 clone. Custom PostgreSQL parameters and other optional source cluster settings
 are not carried over to the clone.
+The temporary clone runs with `archive_mode=off` and can replay archived WAL.
+
+If the source resource declares a literal WAL prefix or bucket for GCS or S3
+in `spec.env`, the clone uses that archive and the source Spilo image when
+specified. S3 connection settings and credential Secret references are passed
+to the clone. Otherwise the operator's default restore configuration applies.
+Choose a recovery target covered by the selected archive.
 
 Temporary clone names use the source cluster name followed by `-clone-<run_id>`.
 For example, `example-postgres-cluster` becomes
@@ -136,7 +143,9 @@ For cleanup, the command deletes the PostgreSQL resource using the full run ID
 label. The operator and Kubernetes remove its StatefulSet and Pods.
 After the PostgreSQL resource and StatefulSet disappear, the command deletes
 retained PVCs in the clone's namespace with `cluster-name=<clone_name>` and
-waits for the listed resource types carrying this label to disappear.
+waits for the listed resource types carrying this label to disappear. After the
+clone Pods stop, the command also deletes the matching ownerless Patroni
+ConfigMap named `<clone>-config` if it remains.
 Unlabelled resources and cloud disk deletion are not verified.
 `SUCCESS` is printed only after SQL and cleanup finish, with exit code 0.
 Runtime failures print `FAILED` and return a nonzero exit code. Invalid command

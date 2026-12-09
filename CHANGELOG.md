@@ -10,6 +10,10 @@ Enhancements:
 
 Fixes:
 * `postgres-exporter`: use the renamed `--collector.replication_slots` flag.
+* `rod/scripts/pg/backup_restore`
+  * use the source cluster's GCS or S3 WAL archive and Spilo image
+  * disable WAL archiving on temporary clones
+  * remove orphaned Patroni ConfigMaps after clone deletion
 
 # v0.33.0
 
