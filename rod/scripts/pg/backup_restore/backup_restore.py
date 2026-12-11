@@ -7,6 +7,7 @@ import time
 import uuid
 from datetime import datetime
 
+from kubernetes import client
 from kubernetes.client.exceptions import ApiException
 
 from rod.libs.py.k8s.api import KubernetesApi, get_error_details
@@ -248,19 +249,24 @@ def build_clone(source_cluster: dict, name: str, timestamp: str, run_id: str) ->
     Returns:
         Clone manifest with one instance and external load balancers disabled.
     """
+    metadata = source_cluster["metadata"]
     source_spec = source_cluster["spec"]
+    version = source_spec["postgresql"]["version"]
     volume = source_spec["volume"].copy()
     volume.pop("selector", None)
 
     spec = {
         "clone": {
-            "cluster": source_cluster["metadata"]["name"],
-            "uid": source_cluster["metadata"]["uid"],
+            "cluster": metadata["name"],
+            "uid": metadata["uid"],
             "timestamp": timestamp,
         },
         "numberOfInstances": 1,
         "teamId": source_spec["teamId"],
-        "postgresql": {"version": source_spec["postgresql"]["version"]},
+        "postgresql": {
+            "version": version,
+            "parameters": {"archive_mode": "off"},
+        },
         "volume": volume,
         "enableMasterLoadBalancer": False,
         "enableMasterPoolerLoadBalancer": False,
@@ -268,12 +274,51 @@ def build_clone(source_cluster: dict, name: str, timestamp: str, run_id: str) ->
         "enableReplicaPoolerLoadBalancer": False,
     }
 
+    source_env = {entry["name"]: entry for entry in source_spec.get("env") or []}
+    source_values = {key: entry.get("value") for key, entry in source_env.items()}
+    for backend in ("S3", "GS"):
+        prefix_name = f"WALG_{backend}_PREFIX"
+        prefix = source_values.get(prefix_name)
+        bucket = source_values.get(f"WAL_{backend}_BUCKET")
+        if not prefix and not bucket:
+            continue
+        if not prefix:
+            scope_prefix = source_values.get("WAL_BUCKET_SCOPE_PREFIX", "")
+            scope_suffix = source_values.get(
+                "WAL_BUCKET_SCOPE_SUFFIX", "/" + metadata["uid"]
+            )
+            scope = f"{scope_prefix}{metadata['name']}{scope_suffix}"
+            prefix = f"{backend.lower()}://{bucket}/spilo/{scope}/wal/{version}"
+        spec["env"] = [{"name": f"CLONE_{prefix_name}", "value": prefix}]
+        if backend == "S3":
+            spec["clone"]["s3_wal_path"] = prefix
+            s3_settings = (
+                "AWS_ENDPOINT",
+                "WALG_S3_ENDPOINT",
+                "AWS_REGION",
+                "AWS_ACCESS_KEY_ID",
+                "AWS_SECRET_ACCESS_KEY",
+                "AWS_SESSION_TOKEN",
+                "AWS_S3_FORCE_PATH_STYLE",
+                "WALG_DISABLE_S3_SSE",
+                "WALG_S3_SSE",
+                "WALG_S3_SSE_KMS_ID",
+            )
+            for key in s3_settings:
+                if key in source_env:
+                    entry = source_env[key].copy()
+                    entry["name"] = f"CLONE_{key}"
+                    spec["env"].append(entry)
+        if image := source_spec.get("dockerImage"):
+            spec["dockerImage"] = image
+        break
+
     return {
         "apiVersion": source_cluster.get("apiVersion", "acid.zalan.do/v1"),
         "kind": "postgresql",
         "metadata": {
             "name": name,
-            "namespace": source_cluster["metadata"]["namespace"],
+            "namespace": metadata["namespace"],
             "labels": {RUN_ID_LABEL: run_id},
         },
         "spec": spec,
@@ -500,6 +545,27 @@ def wait_for_clone_cleanup(
             resources.extend(
                 k8s.list_resources(kind, namespace, f"cluster-name={cluster}")
             )
+        if not any(
+            resource["kind"] in ("pods", "statefulsets") for resource in resources
+        ):
+            for resource in resources:
+                metadata = resource["metadata"]
+                if (
+                    resource["kind"] == "configmaps"
+                    and metadata["name"] == f"{cluster}-config"
+                    and (metadata.get("labels") or {}).get("cluster-name") == cluster
+                    and not metadata.get("owner_references")
+                    and not metadata.get("deletion_timestamp")
+                ):
+                    preconditions = client.V1Preconditions(
+                        uid=metadata["uid"],
+                        resource_version=metadata["resource_version"],
+                    )
+                    k8s.delete_configmap(
+                        namespace,
+                        metadata["name"],
+                        options=client.V1DeleteOptions(preconditions=preconditions),
+                    )
         if not resources:
             logger.info("Temporary cluster cleanup completed.")
             return

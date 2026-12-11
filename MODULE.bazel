@@ -78,8 +78,8 @@ git_override(
 oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
 oci.pull(
     name = "svetoch_bazel_lib_argocd",
-    #v3.6.3
-    digest = "sha256:2d1a0b9389ad3a74283b2ac56bc5b3fb0803173512a2481970ca879844271ebd",
+    #v3.6.4
+    digest = "sha256:1f390c5a239521b013a1b67d44e561d67fa11564935f8caf33a95d0ad3f767fe",
     image = "quay.io/argoproj/argocd",
     platforms = [
         "linux/amd64",
@@ -87,22 +87,19 @@ oci.pull(
 )
 oci.pull(
     name = "svetoch_bazel_lib_postgres-exporter",
-    #v0.18.1
-    digest = "sha256:fb96c4413985d4b23ab02b19022b3d70a86c8e0a62f41ab15ebb6f4673781a5d",
+    #v0.21.1
+    digest = "sha256:d6a144f7fd357b637371d96879b46682329353bb9e0b5d494a73d71631a60612",
     image = "quay.io/prometheuscommunity/postgres-exporter",
     platforms = [
         "linux/amd64",
-        "linux/arm64",
     ],
 )
 oci.pull(
-    name = "svetoch_bazel_lib_spilo17",
-    #spilo-17:4.0-p3
-    digest = "sha256:17bf371c924196e4671f19d129fa86a80f7dcea7b2666cedca955ec0fba0b72b",
-    image = "ghcr.io/zalando/spilo-17",
-    platforms = [
-        "linux/amd64",
-    ],
+    name = "svetoch_bazel_lib_spilo18",
+    # spilo-18:4.1-p2, linux/amd64
+    digest = "sha256:cfd11c4e237777b03d9867bf53ae33a77980e1826c07d7c053de034dce695392",
+    image = "ghcr.io/zalando/spilo-18",
+    platforms = ["linux/amd64"],
 )
 use_repo(
     oci,
@@ -110,9 +107,8 @@ use_repo(
     "svetoch_bazel_lib_argocd_linux_amd64",
     "svetoch_bazel_lib_postgres-exporter",
     "svetoch_bazel_lib_postgres-exporter_linux_amd64",
-    "svetoch_bazel_lib_postgres-exporter_linux_arm64",
-    "svetoch_bazel_lib_spilo17",
-    "svetoch_bazel_lib_spilo17_linux_amd64",
+    "svetoch_bazel_lib_spilo18",
+    "svetoch_bazel_lib_spilo18_linux_amd64",
 )
 
 apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")

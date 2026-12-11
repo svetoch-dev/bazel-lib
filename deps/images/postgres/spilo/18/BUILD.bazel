@@ -3,26 +3,24 @@ load("@tar.bzl", "mtree_mutate", "mtree_spec", "tar")
 
 mtree_spec(
     name = "mtree",
-    srcs = ["scripts/clone_with_wale.py"],
+    srcs = ["scripts/configure_spilo.py"],
 )
 
 mtree_mutate(
     name = "strip_package",
-    mtree = "mtree",
+    mtree = ":mtree",
     strip_prefix = package_name(),
 )
 
 tar(
-    name = "clone_with_wale",
-    srcs = ["scripts/clone_with_wale.py"],
-    mtree = "strip_package",
+    name = "configure_spilo_layer",
+    srcs = ["scripts/configure_spilo.py"],
+    mtree = ":strip_package",
 )
 
 oci_image(
     name = "spilo_img",
-    base = "@svetoch_bazel_lib_spilo17",
-    tars = [
-        ":clone_with_wale",
-    ],
+    base = "@svetoch_bazel_lib_spilo18",
+    tars = [":configure_spilo_layer"],
     visibility = ["//visibility:public"],
 )
